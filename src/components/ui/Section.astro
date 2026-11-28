@@ -25,7 +25,7 @@ const { id, title, class: sectionClass, titleClass } = Astro.props;
     (
       <h2
         id={`${id}-title`}
-        class={cn("text-xl font-medium text-gray-600", titleClass)}
+        class={cn("text-muted-foreground text-xl font-medium", titleClass)}
         set:html={title}
       />
     )

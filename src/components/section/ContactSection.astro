@@ -12,7 +12,7 @@ const contactItems: ContactItem[] = [
     href: "mailto:anon@qnon.kr",
   },
   {
-    sns: "github / anon-js",
+    sns: "@anon-js (Github)",
     href: "https://github.com/anon-js",
   },
 ];
@@ -21,8 +21,8 @@ const contactItems: ContactItem[] = [
 <Section
   id="contact"
   title="언제든지 연락주세요!"
-  class="gap-16 bg-black max-md:pb-32"
-  titleClass="text-gray-400"
+  class="from-primary/40 gap-16 bg-linear-to-t to-transparent max-md:pb-32 dark:from-black"
+  titleClass="text-primary"
 >
   <ul class="flex flex-col items-start justify-center gap-8">
     {
@@ -30,7 +30,7 @@ const contactItems: ContactItem[] = [
         <li class="group relative">
           <a
             href={item.href}
-            class="text-4xl font-normal text-gray-50 transition-opacity hover:opacity-60"
+            class="text-foreground text-4xl font-normal transition-opacity hover:opacity-60"
           >
             {item.sns}
           </a>

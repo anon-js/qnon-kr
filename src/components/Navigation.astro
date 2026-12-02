@@ -20,16 +20,141 @@ const navItems: NavItem[] = [
 const { class: className } = Astro.props;
 ---
 
-<nav class={cn("glass px-4 py-1", className)} id="navigation">
-  <ul class="flex flex-col gap-2 text-lg font-medium">
+<nav
+  class={cn("glass contain-layout group px-4 py-1", className)}
+  id="navigation"
+  data-open="true"
+>
+  <ul class="flex flex-col text-lg font-medium">
     {
       navItems.map((item) => (
-        <li class="link w-full list-none">
-          <a href={item.href} class="block rounded-xl px-4 py-2">
-            {item.name}
-          </a>
+        <li
+          data-active="false"
+          data-side="after"
+          class="group/item text-muted-foreground data-[active=true]:text-foreground grid w-full list-none grid-rows-[1fr] transition-[grid-template-rows,color] duration-300 ease-out group-data-[open=false]:data-[active=false]:grid-rows-[0fr] motion-reduce:transition-none"
+        >
+          <div class="flex min-h-0 flex-col overflow-hidden group-data-[side=before]/item:justify-end">
+            <a href={item.href} class="link my-1 block rounded-xl px-4 py-2">
+              {item.name}
+            </a>
+          </div>
         </li>
       ))
     }
   </ul>
 </nav>
+
+<script>
+  let controller: AbortController | undefined;
+
+  function initNavigation() {
+    const nav = document.getElementById("navigation");
+    const toggle = document.getElementById("nav-toggle");
+    if (!nav || nav.dataset.bound) return;
+    nav.dataset.bound = "true";
+
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const items = [...nav.querySelectorAll<HTMLLIElement>("li")];
+    const links = items.map((li) => li.querySelector("a")!);
+    const sections = links.map((a) =>
+      document.querySelector<HTMLElement>(a.getAttribute("href")!),
+    );
+    const last = sections.length - 1;
+
+    let tops: number[] = [];
+    let viewportHeight = 0;
+    let documentHeight = 0;
+
+    const measure = () => {
+      const scrollY = window.scrollY;
+      tops = sections.map((section) =>
+        section ? section.getBoundingClientRect().top + scrollY : Infinity,
+      );
+      viewportHeight = window.innerHeight;
+      documentHeight = document.documentElement.scrollHeight;
+    };
+
+    let current = 0;
+
+    const render = () => {
+      const open = nav.dataset.open !== "false";
+
+      items.forEach((li, i) => {
+        if (i < current) li.dataset.side = "before";
+        else if (i > current) li.dataset.side = "after";
+
+        const active = i === current;
+        li.dataset.active = String(active);
+        li.inert = !open && !active;
+
+        if (active) links[i].setAttribute("aria-current", "location");
+        else links[i].removeAttribute("aria-current");
+      });
+    };
+
+    const findCurrent = () => {
+      const scrollY = window.scrollY;
+      if (scrollY + viewportHeight >= documentHeight - 2) return last;
+
+      const line = scrollY + viewportHeight * 0.4;
+      let index = 0;
+      for (let i = 0; i < tops.length; i++) {
+        if (tops[i] <= line) index = i;
+      }
+      return index;
+    };
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const next = findCurrent();
+      if (next !== current) {
+        current = next;
+        render();
+      }
+    };
+
+    const schedule = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    const remeasure = () => {
+      measure();
+      schedule();
+    };
+
+    toggle?.addEventListener(
+      "click",
+      () => {
+        const open = nav.dataset.open === "false";
+        nav.dataset.open = String(open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute(
+          "aria-label",
+          open ? "내비게이션 접기" : "내비게이션 펼치기",
+        );
+        render();
+      },
+      { signal },
+    );
+
+    window.addEventListener("scroll", schedule, { passive: true, signal });
+    window.addEventListener("resize", remeasure, { signal });
+
+    const resizeObserver = new ResizeObserver(remeasure);
+    resizeObserver.observe(document.body);
+    signal.addEventListener("abort", () => resizeObserver.disconnect());
+
+    measure();
+    current = findCurrent();
+    render();
+  }
+
+  initNavigation();
+  document.addEventListener("astro:page-load", initNavigation);
+</script>

@@ -1,4 +1,5 @@
 ---
+import ChevronDownIcon from "@/assets/icons/chevron-down.svg";
 import Footer from "@/components/Footer.astro";
 import Head from "@/components/Head.astro";
 import Header from "@/components/Header.astro";
@@ -20,9 +21,55 @@ const { title } = Astro.props;
     <main class="flex flex-1 flex-col">
       <slot />
     </main>
-    <aside class="fixed top-1/2 right-4 z-10 -translate-y-1/2 md:right-8">
+    <aside
+      class="fixed right-4 bottom-6 z-10 flex flex-col md:right-8 md:bottom-8"
+    >
+      <button
+        id="nav-toggle"
+        type="button"
+        aria-controls="navigation"
+        aria-expanded="true"
+        aria-label="내비게이션 접기"
+        class="glass group mx-5 flex items-center justify-center rounded-t-xl rounded-b-none py-1.5"
+      >
+        <span class="relative block size-4 overflow-hidden">
+          <ChevronDownIcon
+            aria-hidden="true"
+            class="absolute inset-0 size-4 stroke-[2.5] transition-[translate] duration-350 ease-out group-aria-[expanded=false]:translate-y-full motion-reduce:transition-none"
+          />
+          <ChevronDownIcon
+            aria-hidden="true"
+            class="absolute inset-0 size-4 -translate-y-full -scale-y-100 stroke-[2.5] transition-[translate] duration-350 ease-out group-aria-[expanded=false]:translate-y-0 motion-reduce:transition-none"
+          />
+        </span>
+      </button>
       <Navigation class="inline-flex flex-col px-1 py-2" />
     </aside>
     <Footer />
   </body>
 </html>
+
+<script>
+  function initNavToggle() {
+    const toggle = document.getElementById("nav-toggle");
+    const nav = document.getElementById("navigation");
+    const list = document.getElementById("navigation-list");
+    if (!toggle || !nav || !list || toggle.dataset.bound) return;
+    toggle.dataset.bound = "true";
+
+    toggle.addEventListener("click", () => {
+      const open = nav.dataset.open === "false";
+
+      nav.dataset.open = String(open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute(
+        "aria-label",
+        open ? "내비게이션 접기" : "내비게이션 펼치기",
+      );
+      list.inert = !open;
+    });
+  }
+
+  initNavToggle();
+  document.addEventListener("astro:page-load", initNavToggle);
+</script>

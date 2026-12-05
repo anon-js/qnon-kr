@@ -68,13 +68,15 @@ const { project } = Astro.props;
         </p>
       </div>
       <div class="flex flex-col items-start justify-center gap-2">
-        <strong class="text-muted-foreground/70 text-lg font-medium"
+        <strong class="text-muted-foreground text-base font-medium"
           >사용하는 언어</strong
         >
         <div class="flex flex-wrap gap-2">
           {
             project.languages?.map((lang) => (
-              <span class="text-foreground font-normal">{lang}</span>
+              <span class="text-foreground border-border text-md rounded-lg border px-2 py-1 font-normal">
+                {lang}
+              </span>
             ))
           }
         </div>

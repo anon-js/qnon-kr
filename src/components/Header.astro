@@ -6,25 +6,28 @@ import { Image } from "astro:assets";
 <header
   class="fixed top-0 right-0 left-0 z-9999 flex flex-row items-center justify-between px-4 py-6 md:px-8"
 >
-  <a
-    href="/"
-    aria-label="메인으로 이동"
-    class="glass z-9999 flex min-w-12 items-center justify-center justify-self-start"
-  >
-    <Image
-      src={profile}
-      alt="프로필 이미지"
-      width={48}
-      height={48}
-      densities={[2]}
-      loading="eager"
-      fetchpriority="high"
-      format="webp"
-    />
-  </a>
+  <div class="flex flex-row items-center gap-1">
+    <slot />
+    <a
+      href="/"
+      aria-label="메인으로 이동"
+      class="glass z-9999 flex min-w-12 items-center justify-center justify-self-start"
+    >
+      <Image
+        src={profile}
+        alt="프로필 이미지"
+        width={48}
+        height={48}
+        densities={[2]}
+        loading="eager"
+        fetchpriority="high"
+        format="webp"
+      />
+    </a>
+  </div>
   <a
     href="/#contact"
-    class="link glass col-span-2 min-w-24 rounded-xl bg-black/85 px-5 py-3 text-white md:col-span-1"
+    class="link glass bg-foreground/85 text-background col-span-2 min-w-24 rounded-xl px-5 py-3 md:col-span-1"
   >
     연락하기
   </a>

@@ -15,7 +15,9 @@ const { title } = Astro.props;
 <html lang="ko">
   <Head title={title} />
   <body class="bg-background flex min-h-dvh flex-col">
-    <Header />
+    <Header>
+      <slot name="header-icon" />
+    </Header>
     <main class="flex flex-1 flex-col">
       <slot />
     </main>

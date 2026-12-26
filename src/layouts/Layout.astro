@@ -2,18 +2,23 @@
 import Footer from "@/components/Footer.astro";
 import Head from "@/components/Head.astro";
 import Header from "@/components/Header.astro";
+import type { JsonLd } from "@/lib/seo";
 import "@/styles/global.css";
 
 interface Props {
   title: string;
+  description?: string;
+  jsonld?: JsonLd;
 }
 
-const { title } = Astro.props;
+const { title, description, jsonld } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="ko">
-  <Head title={title} />
+  <Head title={title} description={description} jsonld={jsonld}>
+    <slot name="jsonld" slot="jsonld" />
+  </Head>
   <body class="bg-background flex min-h-dvh flex-col">
     <Header>
       <slot name="header-icon" />
